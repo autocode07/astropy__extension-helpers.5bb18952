@@ -114,16 +114,22 @@ def iter_setup_packages(srcdir, packages):
         `modname` is the module name for the ``setup_package.py`` modules.
 
     """
-
-    for packagename in packages:
-        package_parts = packagename.split('.')
+    for package_name in packages:
+        # Convert package name to file path
+        package_parts = package_name.split('.')
         package_path = os.path.join(srcdir, *package_parts)
-        setup_package = os.path.join(package_path, 'setup_package.py')
-
-        if os.path.isfile(setup_package):
-            module = import_file(setup_package,
-                                 name=packagename + '.setup_package')
-            yield module
+        setup_package_path = os.path.join(package_path, 'setup_package.py')
+        
+        # Check if setup_package.py exists in this package
+        if os.path.isfile(setup_package_path):
+            # Import the setup_package module
+            modname = package_name + '.setup_package'
+            try:
+                mod = import_file(setup_package_path)
+                yield (modname, mod)
+            except ImportError:
+                # Skip if module can't be imported
+                continue
 
 
 def iter_pyx_files(package_dir, package_name):
